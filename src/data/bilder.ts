@@ -31,8 +31,8 @@ export const bilder = {
     skaper: 'Knud Bergslien, 1869', lisens: fri,
   },
   'sverre-voss': {
-    alt: 'Maleri av utslitte krigere i snøstorm. Kong Sverre står i rød kappe midt iblant dem.',
-    tekst: 'Kong Sverres tog over Vossefjellene, malt av Peter Nicolai Arbo på 1800-tallet.',
+    alt: 'Maleri av kong Sverre på en steilende hest i snøen, med et horn i hånden og krigere rundt seg.',
+    tekst: '«Kong Sverres flukt», malt av Peter Nicolai Arbo i 1862.',
     bredde: 1280, hoyde: 894,
     url: T + '3/37/Sverrir_by_Arbo.jpg/1280px-Sverrir_by_Arbo.jpg',
     kilde: C + 'Sverrir_by_Arbo.jpg', skaper: 'Peter Nicolai Arbo', lisens: fri,
