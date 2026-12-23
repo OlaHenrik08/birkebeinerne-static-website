@@ -1,0 +1,10 @@
+---
+/** Viser en SVG fra public/ornamenter i gjeldende tekstfarge. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+interface Props { navn: string; class?: string }
+const { navn, class: klasse } = Astro.props;
+const svg = readFileSync(join(process.cwd(), 'public/ornamenter', `${navn}.svg`), 'utf8').slice(0, 400);
+const [, b, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/) ?? [];
+---
+<span class:list={['ornament', klasse]} style={`--orn:url(/ornamenter/${navn}.svg);aspect-ratio:${b}/${h}`} aria-hidden="true"></span>

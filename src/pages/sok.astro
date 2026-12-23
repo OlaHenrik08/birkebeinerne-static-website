@@ -1,0 +1,45 @@
+---
+import Sidetopp from '../components/Sidetopp.astro';
+import Side from '../layouts/Side.astro';
+---
+<Side tittel="Søk" beskrivelse="Søk i kapitler, personer og hendelser.">
+  <Sidetopp tittel="Søk" ingress="Finn et navn, et sted eller et årstall." />
+  <div class="enkel sok">
+    <label for="q">Hva leter du etter?</label>
+    <input id="q" type="search" autocomplete="off" />
+    <p id="antall" role="status"></p>
+    <ul id="treff"></ul>
+    <noscript><p>Søket trenger JavaScript. Prøv <a href="/tidslinje/">tidslinjen</a> eller <a href="/personer/">personene</a>.</p></noscript>
+  </div>
+</Side>
+<script>
+  type Rad = { t: string; s: string; u: string; x: string };
+  const felt = document.querySelector<HTMLInputElement>('#q')!;
+  const liste = document.querySelector<HTMLUListElement>('#treff')!;
+  const antall = document.querySelector<HTMLElement>('#antall')!;
+  let data: Rad[] | undefined;
+  async function sok() {
+    const q = felt.value.trim().toLowerCase();
+    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+    if (q.length < 2) { liste.replaceChildren(); antall.textContent = ''; return; }
+    try { data ??= (await (await fetch('/sok.json')).json()) as Rad[]; }
+    catch { antall.textContent = 'Fikk ikke lastet søket. Sjekk nettet og prøv igjen.'; return; }
+    if (q !== felt.value.trim().toLowerCase()) return;
+    const ord = q.split(/\s+/);
+    const treff = data.map((r) => {
+      const t = r.t.toLowerCase(), x = r.x.toLowerCase();
+      return { r, p: ord.every((o) => t.includes(o) || x.includes(o)) ? 1 + ord.filter((o) => t.includes(o)).length * 3 : 0 };
+    }).filter((a) => a.p).sort((a, b) => b.p - a.p).slice(0, 25);
+    antall.textContent = treff.length ? `${treff.length} treff` : 'Ingen treff. Prøv et kortere ord, for eksempel «Sverre» eller «ski».';
+    liste.replaceChildren(...treff.map(({ r }) => {
+      const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span'), p = document.createElement('p');
+      a.href = r.u; a.textContent = r.t; s.textContent = r.s;
+      const i = Math.max(0, r.x.toLowerCase().indexOf(ord[0]) - 60);
+      p.textContent = (i ? '… ' : '') + r.x.slice(i, i + 170).trim() + (r.x.length > i + 170 ? ' …' : '');
+      li.append(a, s, p); return li;
+    }));
+  }
+  felt.addEventListener('input', sok);
+  felt.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (felt.value) sok();
+</script>

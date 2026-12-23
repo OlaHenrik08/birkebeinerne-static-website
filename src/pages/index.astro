@@ -1,0 +1,45 @@
+---
+import Bilde from '../components/Bilde.astro';
+import Ornament from '../components/Ornament.astro';
+import Side from '../layouts/Side.astro';
+import { hentBilde, hentKapitler } from '../lib/innhold';
+const kapitler = await hentKapitler();
+const bakgrunn = hentBilde('sverre-voss');
+---
+<Side beskrivelse="Historien om birkebeinerne: kong Sverre, slagene, baglerne og ferden med kongsbarnet over fjellet i 1206.">
+  <section class="forside" style={`--maleri:url("${bakgrunn.src}")`}>
+    <Ornament navn="krone" class="krone" />
+    <h1>Birkebeinerne</h1>
+    <Ornament navn="skillelinje-blad" class="linje" />
+    <p class="ingress">Midt under borgerkrigene på 1100-tallet reiste en flokk fattige opprørere seg fra skogene. De surret bjørkenever rundt leggene, fant seg en konge og tok makten i Norge.</p>
+    <p class="valg"><a class="knapp" href="/opprinnelsen/">Les om opprinnelsen</a><a class="knapp lys" href="/kongsbarnet/">Følg kongsbarnet over fjellet</a></p>
+  </section>
+
+  <section class="veien" aria-label="Kapitlene">
+    <div class="vei-topp"><Ornament navn="medaljong-bjork" class="medalje" /><Ornament navn="vei-topp" class="t-bord" /><Ornament navn="medaljong-okser" class="medalje" /></div>
+    <ol class="vei">
+      {kapitler.map((k) => (
+        <li>
+          <a class="stopp" class:list={{ motstander: k.data.side === 'motstander' }} href={`/${k.id}/`}>
+            <div class="stopp-bilde"><Bilde id={k.data.bilde} utenTekst /></div>
+            <div class="stopp-tekst">
+              <p class="periode">{k.data.periode}</p>
+              <h2>{k.data.tittel}</h2>
+              <p>{k.data.ingress}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <Ornament navn="vei-bunn" class="vei-bunn" />
+  </section>
+
+  <section class="videre">
+    <h2>Gå videre på egen hånd</h2>
+    <ul>
+      <li><a href="/tidslinje/"><Ornament navn="sverd" /><span><strong>Tidslinje</strong>Fra 1130 til i dag, sortert etter tema.</span></a></li>
+      <li><a href="/personer/"><Ornament navn="skjold" /><span><strong>Personer</strong>Hvem var med hvem, og hvordan gikk det?</span></a></li>
+      <li><a href="/quiz/"><Ornament navn="krone" /><span><strong>Quiz</strong>Åtte spørsmål. Svarene står i kapitlene.</span></a></li>
+    </ul>
+  </section>
+</Side>

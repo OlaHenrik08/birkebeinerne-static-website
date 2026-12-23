@@ -1,0 +1,6 @@
+---
+interface Props { tittel: string; ingress: string }
+const { tittel, ingress } = Astro.props;
+---
+<header class="kapittel-topp lav"><h1>{tittel}</h1><p class="ingress">{ingress}</p></header>
+<div class="flettekant" aria-hidden="true"></div>

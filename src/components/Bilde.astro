@@ -1,0 +1,22 @@
+---
+import { hentBilde } from '../lib/innhold';
+interface Props { id: string; forst?: boolean; utenTekst?: boolean }
+const { id, forst = false, utenTekst = false } = Astro.props;
+const b = hentBilde(id);
+---
+<figure class="bilde" class:list={{ smalt: b.hoyde > b.bredde, bredt: b.bredde > b.hoyde * 2 }}>
+  <div class="ramme" style={`aspect-ratio:${b.bredde}/${b.hoyde}`}>
+    <div class="plassholder">
+      <p><strong>Bildet mangler</strong></p>
+      <p>{b.alt}</p>
+      <p><code>public/bilder/{id}.jpg</code></p>
+    </div>
+    {b.src && <img src={b.src} alt={b.alt} width={b.bredde} height={b.hoyde} loading={forst ? 'eager' : 'lazy'} decoding="async" onerror="this.remove()" />}
+  </div>
+  {!utenTekst && (
+    <figcaption>
+      {b.tekst}
+      {b.lisens && <span class="kreditt"> {b.skaper}{', '}{b.lisensUrl ? <a href={b.lisensUrl} rel="license">{b.lisens}</a> : b.lisens.toLowerCase()}{', '}<a href={b.kilde}>Wikimedia Commons</a>.</span>}
+    </figcaption>
+  )}
+</figure>

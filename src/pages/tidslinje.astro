@@ -1,0 +1,34 @@
+---
+import Sidetopp from '../components/Sidetopp.astro';
+import { temanavn } from '../data/hendelser';
+import Side from '../layouts/Side.astro';
+import { hentHendelser } from '../lib/innhold';
+const hendelser = await hentHendelser();
+---
+<Side tittel="Tidslinje" beskrivelse="Birkebeinernes historie år for år, fra 1130 til i dag.">
+  <Sidetopp tittel="Tidslinje" ingress="Fra kongen som døde uten klar arving i 1130, til skirenn og kinofilm." />
+  <div class="tidslinje-omslag">
+    <div class="filter" role="group" aria-label="Vis hendelser om" hidden>
+      <button aria-pressed="true" data-tema="">Alt</button>
+      {Object.entries(temanavn).map(([id, navn]) => <button aria-pressed="false" data-tema={id}>{navn}</button>)}
+    </div>
+    <ol class="tidslinje">
+      {hendelser.map((h) => (
+        <li data-tema={h.tema} class:list={{ viktig: h.viktig }}>
+          <time datetime={h.aar}>{h.aar}</time>
+          <div><h2>{h.lenke ? <a href={h.lenke}>{h.tittel}</a> : h.tittel}</h2><p>{h.tekst}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Side>
+<script>
+  const filter = document.querySelector<HTMLElement>('.filter')!;
+  filter.hidden = false;
+  filter.addEventListener('click', (e) => {
+    const knapp = (e.target as HTMLElement).closest('button');
+    if (!knapp) return;
+    filter.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === knapp)));
+    document.querySelectorAll<HTMLElement>('.tidslinje li').forEach((li) => { li.hidden = !!knapp.dataset.tema && li.dataset.tema !== knapp.dataset.tema; });
+  });
+</script>

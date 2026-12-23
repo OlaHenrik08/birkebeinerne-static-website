@@ -1,0 +1,54 @@
+---
+import '@fontsource-variable/grenze-gotisch';
+import '@fontsource-variable/alegreya';
+import '@fontsource-variable/alegreya/wght-italic.css';
+import '../styles/global.css';
+import Ornament from '../components/Ornament.astro';
+import { hentKapitler } from '../lib/innhold';
+interface Props { tittel?: string; beskrivelse: string }
+const { tittel, beskrivelse } = Astro.props;
+const kapitler = await hentKapitler();
+const her = Astro.url.pathname;
+const full = tittel ? `${tittel} | Birkebeinerne` : 'Birkebeinerne: opprørerne som tok kongemakten';
+const mer = [['/tidslinje/', 'Tidslinje'], ['/personer/', 'Personer'], ['/quiz/', 'Quiz'], ['/kilder/', 'Kilder']];
+---
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={beskrivelse} />
+    <meta name="theme-color" content="#6f1719" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={beskrivelse} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nb_NO" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="hopp" href="#innhold">Hopp til innholdet</a>
+    <header class="topp">
+      <a class="merke" href="/"><Ornament navn="ski-og-stav" />Birkebeinerne</a>
+      <button class="menyknapp" aria-expanded="false" aria-controls="meny">Meny</button>
+      <nav id="meny" aria-label="Hovedmeny">
+        <details class="kapittelmeny">
+          <summary>Kapitler</summary>
+          <ol>{kapitler.map((k) => <li><a href={`/${k.id}/`} aria-current={her === `/${k.id}/` ? 'page' : undefined}>{k.data.meny}</a></li>)}</ol>
+        </details>
+        {mer.map(([href, navn]) => <a href={href} aria-current={her === href ? 'page' : undefined}>{navn}</a>)}
+        <a href="/sok/" aria-current={her === '/sok/' ? 'page' : undefined}>Søk</a>
+      </nav>
+    </header>
+    <main id="innhold" tabindex="-1"><slot /></main>
+    <footer class="bunn">
+      <Ornament navn="bord-lang" class="bunn-linje" />
+      <div class="bunn-rad">
+        <nav aria-label="Alle kapitler"><h2>Kapitlene</h2><ul>{kapitler.map((k) => <li><a href={`/${k.id}/`}>{k.data.meny}</a></li>)}</ul></nav>
+        <nav aria-label="Mer"><h2>Mer</h2><ul>{mer.map(([href, navn]) => <li><a href={href}>{navn}</a></li>)}<li><a href="/sok/">Søk</a></li></ul></nav>
+        <div class="bunn-om"><h2>Om siden</h2><p>Mye av det vi vet om birkebeinerne, kommer fra sagaer skrevet på vinnernes side. Der noe er usikkert, prøver vi å si det.</p></div>
+      </div>
+    </footer>
+    <script src="../skript/side.ts"></script>
+  </body>
+</html>

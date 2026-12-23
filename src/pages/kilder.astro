@@ -1,0 +1,19 @@
+---
+import Sidetopp from '../components/Sidetopp.astro';
+import { bilder, type Bilde } from '../data/bilder';
+import Side from '../layouts/Side.astro';
+import { hentKilder } from '../lib/innhold';
+const kilder = Object.values(await hentKilder());
+const kreditert = (Object.values(bilder) as Bilde[]).filter((b) => b.kilde);
+---
+<Side tittel="Kilder" beskrivelse="Kildene til tekstene og bildene på siden.">
+  <Sidetopp tittel="Kilder" ingress="Her kan du sjekke det vi har skrevet, og lese videre." />
+  <div class="enkel prosa">
+    <h2>Tekst</h2>
+    <dl class="kildeliste">{kilder.map((k) => <div><dt><a href={k.url}>{k.navn}</a>, {k.utgiver}</dt><dd>{k.om}</dd></div>)}</dl>
+    <h2>Bilder</h2>
+    <ul>{kreditert.map((b) => <li><a href={b.kilde}>{b.tekst}</a> {b.skaper}. {b.lisensUrl ? <a href={b.lisensUrl}>{b.lisens}</a> : b.lisens}.</li>)}</ul>
+    <h2>Pynten på siden</h2>
+    <p>Flettebordene og symbolene er tegnet for denne nettsiden. Mønstrene er inspirert av irsk og norrøn flettekunst, og er ikke kopier av bestemte gjenstander.</p>
+  </div>
+</Side>

@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import Bilde from '../components/Bilde.astro';
+import Kart from '../components/Kart.astro';
+import Ornament from '../components/Ornament.astro';
+import Side from '../layouts/Side.astro';
+import { hentKapitler, hentKilder } from '../lib/innhold';
+import { mellomtitler } from '../lib/tekst';
+
+export async function getStaticPaths() {
+  const alle = await hentKapitler();
+  return alle.map((kapittel, i) => ({ params: { kapittel: kapittel.id }, props: { kapittel, forrige: alle[i - 1], neste: alle[i + 1] } }));
+}
+const { kapittel, forrige, neste } = Astro.props;
+const { data } = kapittel;
+const { Content } = await render(kapittel);
+const kilder = await hentKilder();
+const titler = mellomtitler(kapittel.body);
+---
+<Side tittel={data.tittel} beskrivelse={data.ingress}>
+  <article class:list={['kapittel', data.side]}>
+    <header class="kapittel-topp">
+      <Ornament navn="hjorne" class="hjorne v" /><Ornament navn="hjorne" class="hjorne h" />
+      <Ornament navn={data.symbol} class="symbol" />
+      <p class="periode">{data.periode}</p>
+      <h1>{data.tittel}</h1>
+      <p class="ingress">{data.ingress}</p>
+    </header>
+    <div class="flettekant" aria-hidden="true"></div>
+    <div class="hovedbilde"><Bilde id={data.bilde} forst /></div>
+    <div class="kolonner">
+      <aside>
+        <section class="fakta">
+          <h2>Kort fortalt</h2>
+          <dl>{data.fakta.map((f) => <div><dt>{f.navn}</dt><dd>{f.verdi}</dd></div>)}</dl>
+        </section>
+        <nav class="innholdsliste" aria-label="Innhold på denne siden">
+          <h2>På denne siden</h2>
+          <ul>{titler.map((t) => <li><a href={`#${t.id}`}>{t.tittel}</a></li>)}</ul>
+        </nav>
+      </aside>
+      <div class="prosa">
+        <Content components={{ Bilde, Kart, Ornament }} />
+        <section class="kapittelkilder">
+          <h2>Kilder til dette kapittelet</h2>
+          <ul>{data.kilder.map((k) => <li><a href={kilder[k].url}>{kilder[k].navn}</a>, {kilder[k].utgiver}</li>)}</ul>
+        </section>
+      </div>
+    </div>
+    <Ornament navn="skillelinje-knute" class="slutt" />
+    <nav class="blaing" aria-label="Forrige og neste kapittel">
+      {forrige && <a href={`/${forrige.id}/`} rel="prev"><span>Forrige kapittel</span>{forrige.data.tittel}</a>}
+      {neste && <a href={`/${neste.id}/`} rel="next"><span>Neste kapittel</span>{neste.data.tittel}</a>}
+      {!neste && <a href="/quiz/" rel="next"><span>Til slutt</span>Ta quizen</a>}
+    </nav>
+  </article>
+</Side>

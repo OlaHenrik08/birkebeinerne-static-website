@@ -1,0 +1,40 @@
+---
+import Sidetopp from '../components/Sidetopp.astro';
+import { sidenavn, type Side as Lag } from '../data/personer';
+import Side from '../layouts/Side.astro';
+import { hentPersoner } from '../lib/innhold';
+const personer = await hentPersoner();
+const lag = Object.keys(sidenavn) as Lag[];
+---
+<Side tittel="Personer" beskrivelse="Kongene, høvdingene, biskopene og skiløperne i historien om birkebeinerne.">
+  <Sidetopp tittel="Personer" ingress="Kongene, høvdingene, biskopene og de to skiløperne. Rødt er birkebeinere, blått er dem de sloss mot." />
+  <div class="personer">
+    <section class="slekt">
+      <h2>Hvem hadde rett til tronen?</h2>
+      <p>Begge sider hentet kravet sitt fra kong Magnus Berrføtt. Stiplet strek betyr at slektskapet bare er noe de selv hevdet.</p>
+      <div class="linjer">
+        <div class="birkebeiner"><h3>Sverres linje</h3><ol>
+          <li>Magnus Berrføtt</li><li class="pastand">Harald Gille</li><li>Sigurd Munn</li><li class="pastand"><a href="#sverre-sigurdsson">Sverre Sigurdsson</a></li><li><a href="#hakon-sverresson">Håkon Sverresson</a></li><li class="pastand"><a href="#hakon-hakonsson">Håkon Håkonsson</a></li>
+        </ol></div>
+        <div class="motstander"><h3>Magnus’ linje</h3><ol>
+          <li>Magnus Berrføtt</li><li>Sigurd Jorsalfare</li><li>Kristin Sigurdsdatter, gift med <a href="#erling-skakke">Erling Skakke</a></li><li><a href="#magnus-erlingsson">Magnus Erlingsson</a></li>
+        </ol></div>
+      </div>
+    </section>
+    {lag.map((l) => (
+      <section class={l}>
+        <h2>{sidenavn[l]}</h2>
+        <ul class="personliste">
+          {personer.filter((p) => p.side === l).map((p) => (
+            <li id={p.id}>
+              <h3>{p.navn}</h3>
+              <p class="rolle">{p.rolle} ({p.aar})</p>
+              <p>{p.tekst}</p>
+              <p><a href={p.lenke}>{p.lenketekst}</a></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Side>

@@ -1,0 +1,52 @@
+---
+import Ornament from '../components/Ornament.astro';
+import Sidetopp from '../components/Sidetopp.astro';
+import Side from '../layouts/Side.astro';
+import { hentQuiz } from '../lib/innhold';
+const quiz = await hentQuiz();
+---
+<Side tittel="Quiz" beskrivelse="Test hva du kan om birkebeinerne.">
+  <Sidetopp tittel="Quiz" ingress="Åtte spørsmål fra kapitlene. Du får svaret med en gang." />
+  <form class="quiz">
+    {quiz.map((q, i) => (
+      <fieldset data-riktig={q.riktig}>
+        <legend>{i + 1}. {q.sporsmal}</legend>
+        {q.svar.map((s, j) => <label><input type="radio" name={`q${i}`} value={j} /><span>{s}</span></label>)}
+        <div class="forklaring" role="status"><p hidden><strong></strong> {q.forklaring} <a href={q.lenke}>{q.lenketekst}</a></p></div>
+      </fieldset>
+    ))}
+    <div class="resultat" role="status"><div hidden><Ornament navn="krone" /><p class="poeng"></p><p class="dom"></p><button class="knapp" type="reset">Prøv igjen</button></div></div>
+  </form>
+</Side>
+<script>
+  const skjema = document.querySelector<HTMLFormElement>('.quiz')!;
+  const sett = [...skjema.querySelectorAll<HTMLFieldSetElement>('fieldset')];
+  const resultat = skjema.querySelector<HTMLElement>('.resultat > div')!;
+  let rett = 0, svart = 0;
+  skjema.addEventListener('change', (e) => {
+    const inn = e.target as HTMLInputElement;
+    const felt = inn.closest('fieldset')!;
+    const ok = inn.value === felt.dataset.riktig;
+    svart++; if (ok) rett++;
+    felt.querySelectorAll('input').forEach((i) => {
+      i.disabled = true;
+      const l = i.closest('label')!;
+      if (i.value === felt.dataset.riktig) l.classList.add('riktig'); else if (i === inn) l.classList.add('feil');
+    });
+    const p = felt.querySelector<HTMLElement>('.forklaring p')!;
+    p.querySelector('strong')!.textContent = ok ? 'Riktig.' : 'Ikke helt.';
+    p.hidden = false;
+    if (svart === sett.length) {
+      resultat.querySelector('.poeng')!.textContent = `${rett} av ${sett.length} riktige`;
+      resultat.querySelector('.dom')!.textContent = rett === sett.length ? 'Du hadde fått plass i kongens hird.' : rett >= 5 ? 'Du er en ekte birkebeiner.' : 'Du trenger litt mer never rundt leggene. Les et kapittel til og prøv igjen.';
+      resultat.hidden = false;
+    }
+  });
+  skjema.addEventListener('reset', () => {
+    rett = svart = 0; resultat.hidden = true;
+    skjema.querySelectorAll('label').forEach((l) => l.classList.remove('riktig', 'feil'));
+    skjema.querySelectorAll('input').forEach((i) => (i.disabled = false));
+    skjema.querySelectorAll<HTMLElement>('.forklaring p').forEach((p) => (p.hidden = true));
+    sett[0].scrollIntoView(); sett[0].querySelector('input')!.focus();
+  });
+</script>

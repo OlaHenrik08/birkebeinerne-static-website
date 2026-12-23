@@ -1,0 +1,44 @@
+---
+/** Kart over Sør-Norge, tegnet når siden bygges. Ingen kartbibliotek sendes til leseren. */
+import { geoMercator, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import verden from 'world-atlas/countries-10m.json';
+import { ferden, slagsteder } from '../data/steder';
+
+interface Props { type: 'slag' | 'ferden' }
+const { type } = Astro.props;
+const B = 560, H = 620;
+const steder = type === 'slag' ? slagsteder : ferden;
+const land = feature(verden as any, (verden as any).objects.countries) as any;
+const proj = geoMercator().fitExtent([[14, 14], [B - 14, H - 14]], {
+  type: 'MultiPoint', coordinates: type === 'slag' ? [[4.4, 58.0], [13.4, 58.0], [4.4, 64.0], [13.4, 64.0]] : [[5.6, 59.1], [14.4, 59.1], [5.6, 63.9], [14.4, 63.9]],
+} as any).clipExtent([[0, 0], [B, H]]);
+const tegn = geoPath(proj);
+const rund = (d: string | null) => (d ?? '').replace(/\d+\.\d+/g, (n) => Number(n).toFixed(1));
+const norge = rund(tegn(land.features.find((f: any) => f.id === '578')));
+const naboer = ['752', '208', '246'].map((id) => rund(tegn(land.features.find((f: any) => f.id === id))));
+const p = steder.map((s) => { const [x, y] = proj([s.lon, s.lat])!; return { ...s, x: +x.toFixed(1), y: +y.toFixed(1) }; });
+const rute = p.map((s, i) => `${i ? 'L' : 'M'}${s.x} ${s.y}`).join('');
+const fjell = p.findIndex((s) => s.navn === 'Lillehammer');
+const tittel = type === 'slag' ? 'Kart over de viktigste slagstedene' : 'Kart over reisen med kongsbarnet, fra Folkenborg til Nidaros';
+---
+<figure class="kart">
+  <svg viewBox={`0 0 ${B} ${H}`} role="group" aria-label={tittel}>
+    <rect width={B} height={H} class="hav" />
+    {naboer.map((d) => <path d={d} class="nabo" />)}
+    <path d={norge} class="norge" />
+    {type === 'ferden' && <><path d={rute} class="rute" /><path d={`M${p[fjell].x} ${p[fjell].y}L${p[fjell + 1].x} ${p[fjell + 1].y}`} class="rute fjell" /></>}
+    {p.map((s) => {
+      const innhold = (
+        <>
+          <circle cx={s.x} cy={s.y} r="19" class="treff" />
+          <path d={`M${s.x} ${s.y - 9}l9 9-9 9-9-9z`} class="punkt" />
+          <text x={s.x + (s.venstre ? -16 : 16)} y={s.y + (s.dy ?? 0) - 1} text-anchor={s.venstre ? 'end' : 'start'} class="navn">{s.navn}</text>
+          <text x={s.x + (s.venstre ? -16 : 16)} y={s.y + (s.dy ?? 0) + 16} text-anchor={s.venstre ? 'end' : 'start'} class="aar">{s.tekst}</text>
+        </>
+      );
+      return s.lenke ? <a href={s.lenke} aria-label={`${s.navn}, ${s.tekst}`}>{innhold}</a> : <g>{innhold}</g>;
+    })}
+  </svg>
+  <figcaption>{type === 'slag' ? 'Slagstedene, med dagens landegrenser. Trykk på et sted for å gå til teksten.' : 'Omtrentlig rute, med dagens landegrenser. Den tykke streken er turen over fjellet. Kildene sier ikke nøyaktig hvor de gikk.'}</figcaption>
+</figure>
